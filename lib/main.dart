@@ -8,7 +8,6 @@ import 'package:financy_ui/features/Account/screen/manageAccount.dart';
 import 'package:financy_ui/features/Categories/cubit/CategoriesCubit.dart';
 import 'package:financy_ui/features/Categories/models/categoriesModels.dart';
 import 'package:financy_ui/features/Categories/view/edit_categories.dart';
-import 'package:financy_ui/features/Sync/view/dataSyncScreen.dart';
 
 import 'package:financy_ui/features/Users/Views/profile.dart';
 import 'package:financy_ui/features/transactions/Cubit/transactionCubit.dart';
@@ -21,16 +20,12 @@ import 'package:financy_ui/features/Users/models/userModels.dart';
 import 'package:financy_ui/features/transactions/models/transactionsModels.dart';
 import 'package:financy_ui/features/notification/cubit/notificationCubit.dart';
 import 'package:financy_ui/features/notification/models/notificationModel.dart';
-import 'package:financy_ui/features/ai_assistant/cubit/ai_settings_cubit.dart';
-import 'package:financy_ui/features/ai_assistant/models/AI_settings.dart';
-import 'package:financy_ui/firebase_options.dart';
 import 'package:financy_ui/features/Setting/interfaceSettings.dart';
 import 'package:financy_ui/l10n/l10n.dart';
 import 'package:financy_ui/features/Setting/languageSettings.dart';
 import 'package:financy_ui/features/Categories/view/man_Categories_spend.dart';
 import 'package:financy_ui/myApp.dart';
 import 'package:financy_ui/features/notification/view/notificationSetting.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -47,7 +42,6 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // initialize notification
-
   NotiService().initNotification();
   await NotiService().requestNotificationPermission();
   //
@@ -63,7 +57,6 @@ void main() async {
   Hive.registerAdapter(TransactionsmodelsAdapter());
   Hive.registerAdapter(CategoryAdapter());
   Hive.registerAdapter(NotificationModelAdapter());
-  Hive.registerAdapter(AiSettingsAdapter());
 
   await dotenv.load(fileName: ".env");
   await Hive.openBox('settings');
@@ -73,15 +66,13 @@ void main() async {
   final baseUrl = dotenv.env['URL_DB'] ?? 'http://10.0.2.2:2310/api';
   await Hive.box('settings').put('baseUrl', baseUrl);
 
-  // Initialize local storage for MoneySource
+  // Initialize local storage
   await Hive.openBox<MoneySource>('moneySourceBox');
   await Hive.openBox<UserModel>('userBox');
   await Hive.openBox<Category>('categoryBox');
   await Hive.openBox<Transactionsmodels>('transactionsBox');
   await Hive.openBox<NotificationModel>('notificationSettings');
-  await Hive.openBox<AiSettings>('aiSettingsBox');
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(MyApp());
 }
 
@@ -118,7 +109,6 @@ class _MyAppState extends State<MyApp> {
         BlocProvider(create: (_) => TransactionCubit()),
         BlocProvider(create: (_) => Categoriescubit()),
         BlocProvider(create: (_) => NotificationCubit()),
-        BlocProvider(create: (_) => AiSettingsCubit()..loadSettings()),
       ],
       child: BlocBuilder<ThemeCubit, ThemeState>(
         builder: (context, state) {
@@ -171,7 +161,6 @@ class _MyAppState extends State<MyApp> {
               '/editCategory': (context) => AddEditCategoryScreen(),
               '/notificationSettings':
                   (context) => NotificationSettingsScreen(),
-              '/dataSync': (context) => DataSyncScreen(),
 
               // Add other routes here
             },
